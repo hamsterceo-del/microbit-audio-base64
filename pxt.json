@@ -1,13 +1,26 @@
 {
-  "name": "microbit-audio-base64",
-  "version": "0.1.0",
-  "description": "Encode and decode 8-bit PCM audio samples as Base64 on micro:bit",
-  "dependencies": {
-    "core": "*",
-    "microbit": "*"
-  },
-  "files": [
-    "main.ts"
-  ],
-  "public": true
+    "name": "microbit-audio-base64-recorder",
+    "version": "1.0.0",
+    "description": "Microbit Audio Base64 Recorder: echte 8-Bit-Audio-Samples vom micro:bit V2 aufnehmen und als Base64 verarbeiten",
+    "license": "MIT",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "README.md",
+        "recorder.cpp",
+        "shims.d.ts",
+        "base64.ts",
+        "recorder.ts"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "supportedTargets": [
+        "microbit"
+    ],
+    "preferredEditor": "blocksprj",
+    "disablesVariants": [
+        "mbdal"
+    ]
 }
