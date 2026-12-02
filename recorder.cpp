@@ -50,6 +50,61 @@ class RawRecorder : public DataSink {
 
 static RawRecorder *rec = NULL;
 
+// Liefert gespeicherte Samples blockweise an den Lautsprecher-Mixer.
+class Player : public DataSource {
+  public:
+    DataSink *sink;
+    ManagedBuffer sound;
+    int pos, len;
+    volatile bool active;
+
+    Player() : sink(NULL), pos(0), len(0), active(false) {}
+    virtual void connect(DataSink &s) { sink = &s; }
+    virtual int getFormat() { return DATASTREAM_FORMAT_8BIT_SIGNED; }
+
+    virtual ManagedBuffer pull() {
+        if (!active)
+            return ManagedBuffer();
+        int n = min(256, len - pos);
+        ManagedBuffer out(sound.getBytes() + pos, n);
+        pos += n;
+        if (pos >= len)
+            active = false;
+        else if (sink)
+            sink->pullRequest();
+        return out;
+    }
+};
+
+static Player *player = NULL;
+static MixerChannel *speaker = NULL;
+static int recordedRate = 0;
+
+static void silence() {
+    if (player) {
+        player->active = false;
+        player->sound = ManagedBuffer();
+    }
+}
+
+static bool startPlayer(ManagedBuffer sound, int length, int sampleRate) {
+    if (length < 1 || sampleRate < 1)
+        return false;
+    MicroBitAudio::requestActivation();
+    if (player == NULL) {
+        player = new Player();
+        speaker = uBit.audio.mixer.addChannel(*player, sampleRate, 255);
+    }
+    player->active = false;
+    speaker->setSampleRate(sampleRate);
+    player->sound = sound;
+    player->len = length;
+    player->pos = 0;
+    player->active = true;
+    player->sink->pullRequest();
+    return true;
+}
+
 static bool init() {
     if (rec == NULL) {
         MicroBitAudio::requestActivation();
@@ -70,6 +125,7 @@ bool start(int sampleRate, int samples) {
     if (!init() || samples < 1)
         return false;
     rec->finish();
+    silence();
     samples = min(samples, MAX_SAMPLES);
     rec->count = 0;
     rec->data = ManagedBuffer();        // alten Puffer zuerst freigeben
@@ -77,6 +133,7 @@ bool start(int sampleRate, int samples) {
     if ((int)rec->data.length() != samples)
         return false;
     uBit.audio.mic->setSampleRate(sampleRate);
+    recordedRate = (int)rec->source->getSampleRate();
     rec->active = true;
     rec->source->dataWanted(DATASTREAM_WANTED);
     return true;
@@ -96,6 +153,7 @@ void stop() {
 //%
 void erase() {
 #if MICROBIT_CODAL
+    silence();
     if (rec) {
         rec->finish();
         rec->count = 0;
@@ -126,7 +184,7 @@ int count() {
 //%
 int actualRate() {
 #if MICROBIT_CODAL
-    return rec ? (int)rec->source->getSampleRate() : 0;
+    return recordedRate;
 #else
     return 0;
 #endif
@@ -143,6 +201,31 @@ Buffer read(int offset, int length) {
     }
 #endif
     return mkBuffer(NULL, 0);
+}
+
+/** Spielt die Aufnahme ueber den Lautsprecher ab. */
+//%
+bool play() {
+#if MICROBIT_CODAL
+    if (rec == NULL || rec->active)
+        return false;
+    return startPlayer(rec->data, rec->count, recordedRate);
+#else
+    return false;
+#endif
+}
+
+/** Spielt 8-Bit-Samples (signed) aus einem Buffer ab. */
+//%
+bool playBuffer(Buffer data, int sampleRate) {
+#if MICROBIT_CODAL
+    if (data == NULL || data->length < 1 || (rec && rec->active))
+        return false;
+    silence();
+    return startPlayer(ManagedBuffer(data->data, data->length), data->length, sampleRate);
+#else
+    return false;
+#endif
 }
 
 } // namespace abrNative

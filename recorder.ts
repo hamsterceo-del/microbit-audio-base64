@@ -24,6 +24,31 @@ namespace audioBase64 {
         return Math.min(MAX_SAMPLES, Math.idiv(rate * durationMs, 1000));
     }
 
+    function waitForSound(samples: number, hz: number): void {
+        basic.pause(Math.idiv(samples * 1000, hz) + 50);
+    }
+
+    /**
+     * Spielt die Aufnahme über den Lautsprecher ab und wartet bis zum Ende.
+     */
+    //% blockId=abr_play block="Aufnahme anhören"
+    //% group="Aufnahme" weight=75
+    export function playRecording(): void {
+        ok = abrNative.play();
+        if (ok) waitForSound(abrNative.count(), abrNative.actualRate());
+    }
+
+    /**
+     * Spielt die dekodierten Base64-Daten ab.
+     */
+    //% blockId=abr_playdecoded block="dekodierte Daten anhören"
+    //% group="Base64" weight=65
+    export function playDecoded(): void {
+        const hz = abrNative.actualRate() || rate;
+        ok = decoded != null && abrNative.playBuffer(decoded, hz);
+        if (ok) waitForSound(decoded.length, hz);
+    }
+
     /**
      * Startet die Aufnahme im Hintergrund. Sie endet nach der eingestellten Dauer.
      */

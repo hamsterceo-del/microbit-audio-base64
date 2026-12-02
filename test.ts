@@ -12,6 +12,8 @@ input.onButtonPressed(Button.A, function () {
         same = audioBase64.sample(i) == audioBase64.decodedSample(i)
     }
     basic.showIcon(same ? IconNames.Yes : IconNames.No)
+    audioBase64.playRecording()
+    audioBase64.playDecoded()
 })
 
 input.onButtonPressed(Button.B, function () {

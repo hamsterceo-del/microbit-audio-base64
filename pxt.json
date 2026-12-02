@@ -1,6 +1,6 @@
 {
     "name": "microbit-audio-base64-recorder",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Microbit Audio Base64 Recorder: echte 8-Bit-Audio-Samples vom micro:bit V2 aufnehmen und als Base64 verarbeiten",
     "license": "MIT",
     "dependencies": {

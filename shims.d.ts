@@ -24,6 +24,14 @@ declare namespace abrNative {
     /** Kopiert einen Ausschnitt der Aufnahme in einen MakeCode-Buffer. */
     //% shim=abrNative::read
     function read(offset: int32, length: int32): Buffer;
+
+    /** Spielt die Aufnahme ueber den Lautsprecher ab. */
+    //% shim=abrNative::play
+    function play(): boolean;
+
+    /** Spielt 8-Bit-Samples (signed) aus einem Buffer ab. */
+    //% shim=abrNative::playBuffer
+    function playBuffer(data: Buffer, sampleRate: int32): boolean;
 }
 
 // Auto-generated. Do not edit. Really.
