@@ -1,0 +1,13 @@
+{
+  "name": "microbit-audio-base64",
+  "version": "0.1.0",
+  "description": "Encode and decode 8-bit PCM audio samples as Base64 on micro:bit",
+  "dependencies": {
+    "core": "*",
+    "microbit": "*"
+  },
+  "files": [
+    "main.ts"
+  ],
+  "public": true
+}
